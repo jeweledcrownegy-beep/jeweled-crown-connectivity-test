@@ -1,10 +1,129 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اختبار الوصول – JEWELED CROWN</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff8fa;color:#4b293b;font-family:Arial,sans-serif;text-align:center}main{padding:2rem;border:1px solid #f1dce5;border-radius:1.25rem;background:white;box-shadow:0 8px 28px #5b234512}h1{font-size:clamp(1.5rem,5vw,2.5rem);margin:0}</style>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style>
+    :root{--pink:#c21875;--rose:#fff2f8;--ink:#35232d;--muted:#786a72;--line:#eadde4;--bg:#fffafd;--green:#176b48;--red:#a02635}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Arial,"Noto Naskh Arabic",sans-serif}
+    .shell{max-width:760px;margin:0 auto;padding:18px 14px 38px}.brand{background:linear-gradient(135deg,#fff,#fff0f7);border:1px solid #f3d9e8;border-radius:20px;padding:22px 20px 16px;margin-bottom:14px;box-shadow:0 7px 24px #8f175f0d}
+    .brand-mark{font-size:13px;letter-spacing:.12em;color:var(--pink);font-weight:bold}.brand h1{font-size:25px;line-height:1.35;margin:7px 0 8px;color:#76214f}.brand p{margin:0;color:#66525e}
+    .progress-wrap{margin:13px 2px 18px}.progress-label{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:6px}.progress{height:7px;background:#f0e4eb;border-radius:20px;overflow:hidden}.bar{height:100%;background:var(--pink);width:12.5%;transition:width .2s}
+    .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 4px 14px #3b1c2c08}.card h2{font-size:20px;margin:0 0 7px;color:#76214f}.hint{color:var(--muted);margin:0 0 15px;font-size:14px}.order-chip{display:inline-block;background:var(--rose);border:1px solid #f4d5e6;color:#782253;border-radius:999px;padding:3px 10px;font-size:13px;margin-top:8px}
+    label.q{display:block;font-weight:700;margin:16px 0 8px}.options{display:grid;gap:8px}.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);padding:10px 12px;border-radius:12px;cursor:pointer;background:#fff}.option:has(input:checked){border-color:#d66da9;background:#fff6fa}.option input{margin-top:5px;accent-color:var(--pink);flex:0 0 auto}.inline{display:flex;flex-wrap:wrap;gap:8px}.inline .option{flex:1 1 125px}
+    input[type=text],textarea,select{font:inherit;color:var(--ink);width:100%;border:1px solid #d9cbd3;border-radius:11px;padding:11px 12px;background:#fff}textarea{min-height:88px;resize:vertical} .item{border:1px solid #ecdce5;background:#fffafd;padding:14px;border-radius:15px;margin:12px 0}.item-title{font-weight:700;font-size:17px}.item-meta{font-size:14px;color:var(--muted);margin-top:3px}.badge{font-size:12px;color:#753454;background:#f9e6f0;border-radius:999px;padding:3px 9px;display:inline-block;margin-top:8px}.badge.missing{color:#85413a;background:#fff0e9}.subfields{border-top:1px solid var(--line);margin-top:12px;padding-top:5px}
+    .step{display:none}.step.active{display:block}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.btn{font:inherit;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;font-weight:700}.primary{background:var(--pink);color:#fff}.secondary{background:#f2e7ed;color:#533643}.primary:disabled{opacity:.55;cursor:wait}.error{color:var(--red);font-size:14px;margin:10px 0}.success{text-align:center;padding:32px 20px}.success h2{font-size:24px;color:var(--green)}.hidden{display:none!important}.small{font-size:13px;color:var(--muted)}
+    @media(max-width:520px){.shell{padding:10px 10px 28px}.brand{padding:18px 16px}.brand h1{font-size:22px}.card{padding:16px}.actions .btn{flex:1}.inline .option{flex-basis:100%}}
+  </style>
 </head>
-<body><main><h1>اختبار الوصول – JEWELED CROWN</h1></main></body>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark">JEWELED CROWN</div>
+      <h1>رأيك في طلبك</h1>
+      <p>رأيك بيساعدنا نطوّر القطع والخدمة. الاستبيان قصير، ومش هنطلب منك تكتبي بيانات موجودة في أوردرِك.</p>
+      <div id="orderChip" class="order-chip hidden"></div>
+    </header>
+    <div id="loading" class="card">بنجهّز بيانات طلبك…</div>
+    <div id="notFound" class="card hidden"><h2>مش قادرين نفتح الطلب</h2><p>الرابط مش صحيح أو انتهت صلاحيته. كلمي خدمة العملاء لو محتاجة مساعدة.</p></div>
+    <form id="survey" class="hidden" novalidate>
+      <div class="progress-wrap"><div class="progress-label"><span id="stepName">استلام الطلب</span><span><b id="stepNo">1</b> من 8</span></div><div class="progress"><div id="bar" class="bar"></div></div></div>
+
+      <section class="step active card" data-name="استلام الطلب">
+        <h2>١. استلام الطلب</h2><p class="hint">اختاري الإجابة الأقرب لتجربتك.</p>
+        <label class="q">الأوردر وصلك كامل، وبنفس القطع اللي طلبتيها، وبحالة سليمة؟</label>
+        <div class="options"><label class="option"><input type="radio" name="complete" value="أيوه" required> أيوه</label><label class="option"><input type="radio" name="complete" value="لأ"> لأ</label></div>
+        <div id="issuesBox" class="hidden">
+          <label class="q">إيه المشكلة اللي حصلت؟ ينفع تختاري أكتر من واحدة</label>
+          <div class="options" id="issues"></div>
+          <label class="q" for="issueDetails">تحبي توضحي أكتر؟ (اختياري)</label><textarea id="issueDetails" name="issueDetails"></textarea>
+          <label class="q" for="affectedItem">المشكلة تخص أنهي قطعة؟ (اختياري)</label><select id="affectedItem" name="affectedItem"><option value="">اختاري لو تعرفي</option></select>
+          <p class="small">المقاس اللي وصل مختلف عن المطلوب بنسجّله كمشكلة استلام. لو المقاس هو المطلوب بس ضيّق أو واسع، سجّلي ده في تقييم القطعة.</p>
+        </div>
+      </section>
+
+      <section class="step card" data-name="تقييم القطع"><h2>٢. تقييم كل قطعة</h2><p class="hint">هتظهر هنا قطع طلبك بس. القطعة اللي ماوصلتش أو ماجربتيهاش هنتخطّى تقييمها.</p><div id="items"></div></section>
+
+      <section class="step card" data-name="سبب الشراء"><h2>٣. سبب الشراء</h2>
+        <label class="q">دي أول مرة تطلبي من JEWELED CROWN؟</label><div class="inline options"><label class="option"><input type="radio" name="firstOrder" value="أيوه" required> أيوه، أول مرة</label><label class="option"><input type="radio" name="firstOrder" value="لأ"> لأ، طلبت قبل كده</label></div>
+        <div id="brandsBox" class="hidden"><label class="q">قبل كده كنتِ بتشتري النوع ده من أنهي ماركات؟ (اختياري، اختاري كل اللي ينطبق)</label><div class="options" id="brands"></div><label class="q hidden" id="brandOtherLabel" for="brandOther">اكتبي اسم الماركة</label><input class="hidden" id="brandOther" type="text" maxlength="100"></div>
+        <label class="q">إيه أكتر حاجة شجّعتك على الطلب؟</label><div class="options" id="reasonOptions"></div><label class="q hidden" id="reasonOtherLabel" for="reasonOther">اكتبي السبب</label><input class="hidden" id="reasonOther" type="text" maxlength="200">
+      </section>
+
+      <section class="step card" data-name="سهولة الطلب"><h2>٤. سهولة عمل الأوردر</h2><label class="q">لما عملتي الأوردر، الخطوات كانت سهلة ولا صعبة؟</label><div class="options" id="easeOptions"></div><div id="difficultyBox" class="hidden"><label class="q" for="difficulty">إيه الخطوة اللي صعّبت عليكي الطلب؟ (اختياري)</label><textarea id="difficulty" maxlength="500"></textarea></div></section>
+
+      <section class="step card" data-name="التوصيل والتغليف"><h2>٥. التوصيل والتغليف</h2>
+        <label class="q">الأوردر وصل بالنسبة للميعاد</label><div class="options" id="timingOptions"></div>
+        <label class="q">قد إيه راضية عن مدة الانتظار؟</label><div class="options" id="waitOptions"></div>
+        <label class="q">التغليف حمى القطع؟</label><div class="options" id="protectionOptions"></div>
+        <label class="q">شكل التغليف</label><div class="options" id="packagingOptions"></div>
+      </section>
+
+      <section class="step card" data-name="خدمة العملاء"><h2>٦. خدمة العملاء</h2><label class="q">حصل تواصل بينك وبين خدمة العملاء بخصوص الأوردر ده؟</label><div class="inline options"><label class="option"><input type="radio" name="contacted" value="أيوه" required> أيوه</label><label class="option"><input type="radio" name="contacted" value="لأ"> لأ</label></div>
+        <div id="contactBox" class="hidden"><label class="q">كان التواصل بخصوص إيه؟</label><div class="options" id="contactTypeOptions"></div><div id="supportReview" class="hidden"><label class="q">راضية عن طريقة التعامل؟</label><div class="options" id="supportSatisfactionOptions"></div></div><div id="resolutionBox" class="hidden"><label class="q">إيه نتيجة متابعة المشكلة؟</label><div class="options" id="resolutionOptions"></div></div></div>
+      </section>
+
+      <section class="step card" data-name="التقييم العام"><h2>٧. التقييم العام</h2><label class="q">بشكل عام، قد إيه إنتِ راضية عن تجربتك في الأوردر ده؟</label><div class="options" id="overallOptions"></div><label class="q">بعد تجربتك، قد إيه ممكن ترشّحي JEWELED CROWN لحد تعرفيه؟</label><div class="options" id="recommendOptions"></div></section>
+
+      <section class="step card" data-name="الختام والمتابعة"><h2>٨. الختام والمتابعة</h2><label class="q" for="missingItem">وقت ما طلبتي، كان فيه موديل أو لون أو مقاس كنتِ عايزاه وملاقيتيهوش؟ لو فيه، اكتبي لنا إيه هو (اختياري)</label><textarea id="missingItem" maxlength="500"></textarea><div id="followupBox" class="hidden"><label class="q">تحبي خدمة العملاء تتواصل معاكي بخصوص المشكلة؟</label><div class="inline options"><label class="option"><input type="radio" name="followup" value="أيوه" required> أيوه</label><label class="option"><input type="radio" name="followup" value="لأ"> لأ</label></div></div></section>
+
+      <p id="formError" class="error" role="alert"></p>
+      <div class="actions"><button type="button" id="back" class="btn secondary">السابق</button><button type="button" id="next" class="btn primary">التالي</button><button type="submit" id="send" class="btn primary hidden">إرسال الإجابة</button></div>
+    </form>
+    <section id="thanks" class="card success hidden"><h2>شكرًا لوقتك ورأيك 💗</h2><p>إجابتك وصلت، وهنستخدمها علشان نحسّن تجربتك مع JEWELED CROWN.</p></section>
+  </main>
+  <script>
+    const TOKEN = new URLSearchParams(window.location.search).get('t') || '';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyNEMcPOrNQn6Pp3K0wbPGUsrNolZEn6ZGCTP-UwWKRwdFhNMmZbChtQjxWmgjOec9y/exec';
+    const ISSUE_LIST=['قطعة ناقصة','مقاس مختلف عن المطلوب','لون أو موديل مختلف','قطعة تالفة أو فيها عيب','مشكلة تانية'];
+    const BRAND_LIST=['كارينا','دايس','كومودو','قطونيل','2S','ماركة تانية','مش فاكرة','دي أول مرة أشتري النوع ده'];
+    const form=document.getElementById('survey'); let order=null; let step=0; let reasonMode='';
+    const steps=[...document.querySelectorAll('.step')];
+    function radioGroup(name,values,target,required=true){const root=document.getElementById(target);root.textContent='';values.forEach((v,i)=>{const label=document.createElement('label');label.className='option';const input=document.createElement('input');input.type='radio';input.name=name;input.value=v;input.required=required&&i===0;label.append(input,document.createTextNode(v));root.appendChild(label);});}
+    function checks(values,target,name){const root=document.getElementById(target);root.textContent='';values.forEach(v=>{const label=document.createElement('label');label.className='option';const input=document.createElement('input');input.type='checkbox';input.name=name;input.value=v;label.append(input,document.createTextNode(v));root.appendChild(label);});}
+    function renderOrder(data){order=data;document.getElementById('loading').classList.add('hidden');if(!data||!data.ok){document.getElementById('notFound').classList.remove('hidden');return;}document.getElementById('orderChip').textContent='طلب رقم '+data.orderId;document.getElementById('orderChip').classList.remove('hidden');
+      form.classList.remove('hidden');checks(ISSUE_LIST,'issues','issues');checks(BRAND_LIST,'brands','brands');
+      const select=document.getElementById('affectedItem');data.items.forEach(item=>{const opt=document.createElement('option');opt.value=item.itemId;opt.textContent=item.itemId+' | '+item.model+' | '+item.color+' | '+item.size;select.appendChild(opt);});
+      const container=document.getElementById('items');container.textContent='';data.items.forEach((item,index)=>{const box=document.createElement('article');box.className='item';box.dataset.id=item.itemId;const title=document.createElement('div');title.className='item-title';title.textContent='قطعة '+(index+1)+' · '+item.model;const meta=document.createElement('div');meta.className='item-meta';meta.textContent='اللون: '+item.color+' · المقاس: '+item.size;box.append(title,meta);const status=document.createElement('span');status.className='badge'+(!item.received?' missing':'');status.textContent=item.received?'وصلت':'ماوصلتش - مش هنقيّمها';box.appendChild(status);
+        if(item.received){const q=document.createElement('label');q.className='q';q.textContent='جربتي القطعة؟';const row=document.createElement('div');row.className='inline options';['أيوه','لأ'].forEach((v,i)=>{const l=document.createElement('label');l.className='option';const input=document.createElement('input');input.type='radio';input.name='tried_'+item.itemId;input.value=v;input.required=i===0;l.append(input,document.createTextNode(v));row.append(l);});const sub=document.createElement('div');sub.className='subfields hidden';sub.innerHTML='<label class="q">المقاس بعد التجربة</label><div class="fit options"></div><label class="q">الراحة</label><div class="comfort options"></div><label class="q">جودة الخامة</label><div class="fabric options"></div>';box.append(q,row,sub);}
+        container.appendChild(box);
+      });
+      radioGroup('reason', ['الشكل والموديلات','الخامة والقطن','السعر مناسب','ترشيح من حد','تجربة سابقة كويسة','توفر المقاس أو اللون','سبب تاني'], 'reasonOptions');
+      radioGroup('ease',['سهلة جدًا','سهلة','عادية','صعبة','صعبة جدًا'],'easeOptions');
+      radioGroup('timing',['قبل الميعاد','في الميعاد','بعد الميعاد','ما اتحدّدليش ميعاد','مش فاكرة'],'timingOptions');
+      radioGroup('wait',['راضية جدًا','راضية','محايدة','مش راضية','مش راضية خالص'],'waitOptions');
+      radioGroup('protection',['تمامًا','إلى حدّ ما','ماحماهاش كويس','مش قادرة أحكم'],'protectionOptions');
+      radioGroup('packaging',['عجبني','عادي','ما عجبنيش'],'packagingOptions');
+      radioGroup('contactType',['استفسار','متابعة أوردر','مشكلة'],'contactTypeOptions');
+      radioGroup('supportSatisfaction',['راضية جدًا','راضية','محايدة','مش راضية','مش راضية خالص'],'supportSatisfactionOptions');
+      radioGroup('resolution',['اتحلّت بالكامل','اتحلّت جزئيًا','لسه قيد المتابعة','المتابعة خلصت والمشكلة ما اتحلّتش'],'resolutionOptions');
+      radioGroup('overall',['راضية جدًا','راضية','محايدة','مش راضية','مش راضية خالص'],'overallOptions');
+      radioGroup('recommend',['أكيد هرشّحها','غالبًا هرشّحها','مش متأكدة','غالبًا مش هرشّحها','مش هرشّحها'],'recommendOptions');
+      data.items.filter(x=>x.received).forEach(item=>{const card=container.querySelector('[data-id="'+CSS.escape(item.itemId)+'"]');radioGroup('fit_'+item.itemId,['أضيق من المناسب','مظبوط','أوسع من المناسب'],card.querySelector('.fit').id || makeId(card.querySelector('.fit')));radioGroup('comfort_'+item.itemId,['مريحة','مريحة إلى حدّ ما','مش مريحة'],makeId(card.querySelector('.comfort')));radioGroup('fabric_'+item.itemId,['كويسة','متوسطة','ضعيفة','لسه مش قادرة أحكم'],makeId(card.querySelector('.fabric')));});
+      attachLogic();showStep(0);
+    }
+    function makeId(el){const id='g'+Math.random().toString(36).slice(2);el.id=id;return id;}
+    function val(name){return form.querySelector('input[name="'+CSS.escape(name)+'"]:checked')?.value||'';}
+    function selected(name){return [...form.querySelectorAll('input[name="'+CSS.escape(name)+'"]:checked')].map(x=>x.value);}
+    function toggle(id,on){document.getElementById(id).classList.toggle('hidden',!on);}
+    function attachLogic(){form.addEventListener('change',e=>{const n=e.target.name;const complete=val('complete')==='لأ';toggle('issuesBox',complete);toggle('brandsBox',val('firstOrder')==='أيوه');
+      const isNew=val('firstOrder')==='أيوه';const mode=isNew?'new':'repeat';if(reasonMode!==mode){reasonMode=mode;const choices=isNew?['الشكل والموديلات','الخامة والقطن','السعر مناسب','ترشيح من حد','توفر المقاس أو اللون','سبب تاني']:['تجربتي السابقة كانت كويسة','جودة القطع','المقاسات مناسبة','خدمة العملاء','التوصيل والتغليف','موديلات جديدة','سبب تاني'];radioGroup('reason',choices,'reasonOptions');}
+      toggle('brandOtherLabel',selected('brands').includes('ماركة تانية'));toggle('brandOther',selected('brands').includes('ماركة تانية'));toggle('reasonOtherLabel',val('reason')==='سبب تاني');toggle('reasonOther',val('reason')==='سبب تاني');toggle('difficultyBox',['صعبة','صعبة جدًا'].includes(val('ease')));toggle('contactBox',val('contacted')==='أيوه');toggle('supportReview',val('contacted')==='أيوه');toggle('resolutionBox',val('contactType')==='مشكلة');
+      form.querySelectorAll('.item').forEach(card=>{const id=card.dataset.id;const tried=form.querySelector('input[name="tried_'+CSS.escape(id)+'"]:checked')?.value==='أيوه';const sub=card.querySelector('.subfields');if(sub)sub.classList.toggle('hidden',!tried);});
+      toggle('followupBox',complete||document.getElementById('issueDetails').value.trim().length>0);
+    });
+    }
+    function showStep(n){step=n;steps.forEach((s,i)=>s.classList.toggle('active',i===step));document.getElementById('stepNo').textContent=String(step+1);document.getElementById('stepName').textContent=steps[step].dataset.name;document.getElementById('bar').style.width=((step+1)/8*100)+'%';document.getElementById('back').classList.toggle('hidden',step===0);document.getElementById('next').classList.toggle('hidden',step===7);document.getElementById('send').classList.toggle('hidden',step!==7);form.scrollIntoView({behavior:'smooth',block:'start'});}
+    function validateStep(){const current=steps[step];const req=[...current.querySelectorAll('[required]')].filter(el=>!el.closest('.hidden'));for(const el of req){if(el.type==='radio'&&!current.querySelector('input[name="'+CSS.escape(el.name)+'"]:checked')){el.focus();return false;}if(el.type!=='radio'&&!el.value){el.focus();return false;}}if(step===0&&val('complete')==='لأ'&&selected('issues').length===0){document.getElementById('formError').textContent='اختاري نوع المشكلة أو اكتبيها في التوضيح.';return false;}document.getElementById('formError').textContent='';return true;}
+    document.getElementById('next').addEventListener('click',()=>{if(validateStep())showStep(Math.min(7,step+1));});document.getElementById('back').addEventListener('click',()=>showStep(Math.max(0,step-1)));
+    function getApi(action){return new Promise((resolve,reject)=>{const callback='jcCb'+Math.random().toString(36).slice(2);const script=document.createElement('script');let done=false;const finish=(fn,value)=>{if(done)return;done=true;clearTimeout(timer);delete window[callback];script.remove();fn(value);};window[callback]=data=>finish(resolve,data);script.onerror=()=>finish(reject,new Error('API read failed'));script.src=API_URL+'?action='+encodeURIComponent(action)+'&t='+encodeURIComponent(TOKEN)+'&callback='+callback+'&_='+Date.now();script.referrerPolicy='no-referrer';document.head.appendChild(script);const timer=setTimeout(()=>finish(reject,new Error('API read timeout')),12000);});}
+    async function postSurvey(payload){const body=new URLSearchParams({action:'previewSubmit',t:TOKEN,payload:JSON.stringify(payload)}).toString();let transportError=null;try{await fetch(API_URL,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body});}catch(err){transportError=err;}for(let i=0;i<12;i++){try{const status=await getApi('previewStatus');if(status&&status.ok&&status.saved)return {ok:true};}catch(err){}await new Promise(resolve=>setTimeout(resolve,800));}throw transportError||new Error('Save not confirmed');}
+    form.addEventListener('submit',async e=>{e.preventDefault();if(!validateStep())return;const data={complete:val('complete'),issues:selected('issues'),issueDetails:document.getElementById('issueDetails').value,affectedItem:document.getElementById('affectedItem').value,firstOrder:val('firstOrder'),brands:selected('brands'),brandOther:document.getElementById('brandOther').value,reason:val('reason'),reasonOther:document.getElementById('reasonOther').value,orderEase:val('ease'),orderDifficulty:document.getElementById('difficulty').value,deliveryTiming:val('timing'),waitSatisfaction:val('wait'),protection:val('protection'),packaging:val('packaging'),contacted:val('contacted'),contactType:val('contactType'),serviceSatisfaction:val('supportSatisfaction'),resolution:val('resolution'),overallSatisfaction:val('overall'),recommend:val('recommend'),missingItem:document.getElementById('missingItem').value,followup:val('followup'),items:{}};
+      order.items.forEach(item=>{if(!item.received){data.items[item.itemId]={tried:'لأ'};return;}const tried=form.querySelector('input[name="tried_'+CSS.escape(item.itemId)+'"]:checked')?.value||'لأ';data.items[item.itemId]={tried:tried,fit:val('fit_'+item.itemId),comfort:val('comfort_'+item.itemId),fabric:val('fabric_'+item.itemId)};});
+      const send=document.getElementById('send');send.disabled=true;send.textContent='جارٍ الإرسال…';try{const result=await postSurvey(data);if(result&&result.ok){form.classList.add('hidden');document.getElementById('thanks').classList.remove('hidden');window.scrollTo(0,0);}else throw new Error('not saved');}catch(err){send.disabled=false;send.textContent='إرسال الإجابة';document.getElementById('formError').textContent='حصلت مشكلة في الإرسال. جربي تاني أو كلمي خدمة العملاء.';}
+    });
+    getApi('previewOrder').then(renderOrder).catch(()=>renderOrder({ok:false}));
+  </script>
+</body>
 </html>
