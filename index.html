@@ -118,10 +118,27 @@
     function validateStep(){const current=steps[step];const req=[...current.querySelectorAll('[required]')].filter(el=>!el.closest('.hidden'));for(const el of req){if(el.type==='radio'&&!current.querySelector('input[name="'+CSS.escape(el.name)+'"]:checked')){el.focus();return false;}if(el.type!=='radio'&&!el.value){el.focus();return false;}}if(step===0&&val('complete')==='لأ'&&selected('issues').length===0){document.getElementById('formError').textContent='اختاري نوع المشكلة أو اكتبيها في التوضيح.';return false;}document.getElementById('formError').textContent='';return true;}
     document.getElementById('next').addEventListener('click',()=>{if(validateStep())showStep(Math.min(7,step+1));});document.getElementById('back').addEventListener('click',()=>showStep(Math.max(0,step-1)));
     function getApi(action){return new Promise((resolve,reject)=>{const callback='jcCb'+Math.random().toString(36).slice(2);const script=document.createElement('script');let done=false;const finish=(fn,value)=>{if(done)return;done=true;clearTimeout(timer);delete window[callback];script.remove();fn(value);};window[callback]=data=>finish(resolve,data);script.onerror=()=>finish(reject,new Error('API read failed'));script.src=API_URL+'?action='+encodeURIComponent(action)+'&t='+encodeURIComponent(TOKEN)+'&callback='+callback+'&_='+Date.now();script.referrerPolicy='no-referrer';document.head.appendChild(script);const timer=setTimeout(()=>finish(reject,new Error('API read timeout')),12000);});}
-    async function postSurvey(payload){const body=new URLSearchParams({action:'previewSubmit',t:TOKEN,payload:JSON.stringify(payload)}).toString();let transportError=null;try{await fetch(API_URL,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body});}catch(err){transportError=err;}for(let i=0;i<12;i++){try{const status=await getApi('previewStatus');if(status&&status.ok&&status.saved)return {ok:true};}catch(err){}await new Promise(resolve=>setTimeout(resolve,800));}throw transportError||new Error('Save not confirmed');}
+    async function postSurvey(payload){
+      const body=new URLSearchParams({action:'previewSubmit',t:TOKEN,payload:JSON.stringify(payload)}).toString();
+      let transportError=null;
+      try{await fetch(API_URL,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body});}catch(err){transportError=err;}
+      let lastStatus=null;
+      for(let i=0;i<15;i++){
+        try{
+          const status=await getApi('previewStatus');
+          if(status&&status.ok){
+            lastStatus=status;
+            if(status.saved&&status.responseId&&status.responseRows?.length===1&&status.ratingCount===status.itemCount&&status.ratingRows?.length===status.itemCount)return {ok:true,responseId:status.responseId};
+          }
+        }catch(err){}
+        await new Promise(resolve=>setTimeout(resolve,800));
+      }
+      const message=lastStatus?.message||'لم نتأكد من حفظ الرد وكل تقييمات القطع. إجاباتك ما زالت ظاهرة؛ حاولي مرة أخرى بعد قليل.';
+      throw new Error((message+(lastStatus?.attemptId?' (محاولة '+lastStatus.attemptId+')':''))||transportError?.message||'لم يتأكد الحفظ.');
+    }
     form.addEventListener('submit',async e=>{e.preventDefault();if(!validateStep())return;const data={complete:val('complete'),issues:selected('issues'),issueDetails:document.getElementById('issueDetails').value,affectedItem:document.getElementById('affectedItem').value,firstOrder:val('firstOrder'),brands:selected('brands'),brandOther:document.getElementById('brandOther').value,reason:val('reason'),reasonOther:document.getElementById('reasonOther').value,orderEase:val('ease'),orderDifficulty:document.getElementById('difficulty').value,deliveryTiming:val('timing'),waitSatisfaction:val('wait'),protection:val('protection'),packaging:val('packaging'),contacted:val('contacted'),contactType:val('contactType'),serviceSatisfaction:val('supportSatisfaction'),resolution:val('resolution'),overallSatisfaction:val('overall'),recommend:val('recommend'),missingItem:document.getElementById('missingItem').value,followup:val('followup'),items:{}};
       order.items.forEach(item=>{if(!item.received){data.items[item.itemId]={tried:'لأ'};return;}const tried=form.querySelector('input[name="tried_'+CSS.escape(item.itemId)+'"]:checked')?.value||'لأ';data.items[item.itemId]={tried:tried,fit:val('fit_'+item.itemId),comfort:val('comfort_'+item.itemId),fabric:val('fabric_'+item.itemId)};});
-      const send=document.getElementById('send');send.disabled=true;send.textContent='جارٍ الإرسال…';try{const result=await postSurvey(data);if(result&&result.ok){form.classList.add('hidden');document.getElementById('thanks').classList.remove('hidden');window.scrollTo(0,0);}else throw new Error('not saved');}catch(err){send.disabled=false;send.textContent='إرسال الإجابة';document.getElementById('formError').textContent='حصلت مشكلة في الإرسال. جربي تاني أو كلمي خدمة العملاء.';}
+      const send=document.getElementById('send');send.disabled=true;send.textContent='جارٍ الإرسال…';try{const result=await postSurvey(data);if(result&&result.ok){form.classList.add('hidden');document.getElementById('thanks').classList.remove('hidden');window.scrollTo(0,0);}else throw new Error('not saved');}catch(err){send.disabled=false;send.textContent='إرسال الإجابة';document.getElementById('formError').textContent=err&&err.message?err.message:'لم يتم تأكيد الحفظ. إجاباتك ما زالت ظاهرة في النموذج؛ حاولي مرة أخرى.';}
     });
     getApi('previewOrder').then(renderOrder).catch(()=>renderOrder({ok:false}));
   </script>
